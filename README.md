@@ -1,73 +1,164 @@
-# React + TypeScript + Vite
+# 🗺️ 3D Карта Планирования Вахтового Городка
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Интерактивная 3D-карта для автоматического планирования вахтовых городков с соблюдением нормативов ГОСТ Р 58760 и СП 4.13130.
 
-Currently, two official plugins are available:
+## 🌟 Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Автоматическая генерация городка**: На основе численности населения создается полный генеральный план
+- **3D визуализация**: Интерактивная трехмерная карта с возможностью редактирования зданий
+- **Нормативное размещение**: Соблюдение всех противопожарных разрывов и санитарных норм
+- **Масштабирование зданий**: Вместо множества мелких зданий - укрупнение существующих
+- **Интерактивная легенда**: Цветовая кодировка типов зданий с возможностью добавления новых
+- **Масштаб карты**: Отображение реального масштаба для печати (300 DPI)
+- **Экспорт/Импорт**: Сохранение и загрузка планов в формате GeoJSON
 
-## React Compiler
+## 🏗️ Архитектура
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Frontend (React + TypeScript)
+- **MapLibre GL**: Векторные карты OpenStreetMap
+- **Deck.GL**: 3D визуализация зданий и дорог
+- **TerraDraw**: Инструменты рисования площадок и объектов
+- **Интерактивные элементы**: Перетаскивание зданий, масштабирование
 
-## Expanding the ESLint configuration
+### Backend (Node.js + Express)
+- **API сервер**: Раздача статических файлов и данных
+- **Геокодирование**: Работа с координатами и геометрией
+- **Масштабирование**: Расчеты размеров зданий по нормативам
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🚀 Быстрый старт
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Требования
+- Node.js 18+
+- npm или yarn
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Установка и запуск
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+# Клонирование репозитория
+git clone https://github.com/RockInMyHead/map.git
+cd map
+
+# Установка зависимостей
+npm install
+
+# Сборка frontend
+npm run build
+
+# Запуск backend сервера
+cd backend
+npm install
+npm start
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Приложение будет доступно по адресу: `http://localhost:3001`
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 📊 Функциональный состав
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Приложение поддерживает три режима генерации:
+
+1. **Основной набор**: Общежитие, столовая, админ, баня, КПП, техздание, медпункт
+2. **Расширенный**: Основной набор + магазин
+3. **Модифицированный**: Основной набор + магазин + несколько административных зданий
+
+## 🏛️ Типы зданий
+
+| Тип здания | Цвет | Описание |
+|------------|------|----------|
+| 🏠 Жилое здание | Зеленый | Модульные общежития |
+| 🍴 Столовая | Оранжевый | Пункты питания |
+| 🏢 Административное | Синий | Офисы и диспетчерские |
+| 🛁 Баня | Голубой | Сантехнические объекты |
+| 🚧 КПП | Темно-оранжевый | Контрольно-пропускные пункты |
+| 🏭 Техническое | Серый | ДЭС, склады |
+| 🏥 Медпункт | Красный | Медицинские пункты |
+| 🏪 Магазин | Розовый | Торговые объекты |
+
+## 📏 Масштаб карты
+
+Масштаб рассчитывается для печати с разрешением 300 DPI (стандарт профессиональной картографии):
+- **Zoom 14**: 1:8,000 (1 см на бумаге = 80 м на местности)
+- **Zoom 16**: 1:2,000 (1 см на бумаге = 20 м на местности)
+- **Zoom 18**: 1:500 (1 см на бумаге = 5 м на местности)
+
+## 📚 Документация
+
+Подробная техническая документация находится в файле `DOCUMENTATION.md`:
+- Алгоритмы размещения зданий
+- Нормативы и расчеты
+- API спецификация
+- Руководство по разработке
+
+## 🛠️ Разработка
+
+```bash
+# Frontend разработка
+cd map-3d-app
+npm run dev
+
+# Backend разработка
+cd backend
+npm run dev
+
+# Сборка для production
+npm run build
 ```
+
+## 📦 Структура проекта
+
+```
+├── backend/                 # Node.js сервер
+│   ├── server.js           # Основной сервер
+│   └── package.json        # Зависимости backend
+├── map-3d-app/             # React frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   └── Map3D.tsx   # Основной компонент карты
+│   │   └── App.tsx         # Корневой компонент
+│   └── dist/               # Собранные файлы
+├── DOCUMENTATION.md        # Техническая документация
+└── README.md              # Этот файл
+```
+
+## 🔄 Развертывание
+
+Проект настроен для развертывания на сервере с nginx:
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+    root /var/www/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    location /api {
+        proxy_pass http://localhost:3001;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+## 🤝 Вклад в проект
+
+1. Форкните репозиторий
+2. Создайте feature branch (`git checkout -b feature/AmazingFeature`)
+3. Зафиксируйте изменения (`git commit -m 'Add some AmazingFeature'`)
+4. Запушьте в branch (`git push origin feature/AmazingFeature`)
+5. Создайте Pull Request
+
+## 📄 Лицензия
+
+Этот проект является открытым ПО. Подробности в файле LICENSE.
+
+## 📞 Контакты
+
+- **Автор**: Artem Butko
+- **GitHub**: [@RockInMyHead](https://github.com/RockInMyHead)
+
+---
+
+*Проект разработан для дипломной работы по теме планирования вахтовых городков.*
